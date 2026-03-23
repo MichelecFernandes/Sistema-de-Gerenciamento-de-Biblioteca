@@ -1,10 +1,12 @@
 import { Request, Response } from "express";
-import { pool } from "../database/connection_database";
+import { LivroRepository } from "../repositories/repository";
+
+const livroRepository = new LivroRepository();
 
 export const listarLivros = async (req: Request, res: Response) => {
   try {
-    const resultado = await pool.query("SELECT * FROM livro");
-    res.json(resultado.rows);
+    const livros = await livroRepository.listarLivros();
+    res.json(livros);
   } catch (error) {
     console.error(error);
     res.status(500).json({ mensagem: "Erro ao buscar livros" });
@@ -15,49 +17,43 @@ export const criarLivro = async (req: Request, res: Response) => {
   const { titulo, autor, ano_publicacao } = req.body;
 
   try {
-    const resultado = await pool.query(
-      "INSERT INTO livro (titulo, autor, ano_publicacao) VALUES ($1, $2, $3) RETURNING *",
-      [titulo, autor, ano_publicacao]
-    );
-
-    res.status(201).json(resultado.rows[0]);
+    const livro = await livroRepository.criarLivro(titulo, autor, ano_publicacao);
+    res.status(201).json(livro);
   } catch (error) {
     console.error(error);
     res.status(500).json({ mensagem: "Erro ao adicionar livro" });
   }
 };
-
 export const atualizarLivro = async (req: Request, res: Response) => {
   const { id } = req.params;
   const { titulo, autor, ano_publicacao } = req.body;
 
-  try {
-    const resultado = await pool.query(
-      "UPDATE livro SET titulo = $1, autor = $2, ano_publicacao = $3 WHERE id = $4 RETURNING *",
-      [titulo, autor, ano_publicacao, id]
-    );
+  if (!id || Array.isArray(id)) {
+    return res.status(400).json({ mensagem: "Id inválido" });
+  }
 
-    if (resultado.rows.length === 0) {
+  try {
+    const livro = await livroRepository.atualizarLivro(id, titulo, autor, ano_publicacao);
+
+    if (!livro) {
       return res.status(404).json({ mensagem: "Livro não encontrado" });
     }
 
-    res.json(resultado.rows[0]);
+    res.json(livro);
   } catch (error) {
     console.error(error);
     res.status(500).json({ mensagem: "Erro ao atualizar livro" });
   }
 };
 
+
 export const deletarLivro = async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id  = String(req.params.id);
 
   try {
-    const resultado = await pool.query(
-      "DELETE FROM livro WHERE id = $1 RETURNING *",
-      [id]
-    );
+    const livro = await livroRepository.deletarLivro(id);
 
-    if (resultado.rows.length === 0) {
+    if (!livro) {
       return res.status(404).json({ mensagem: "Livro não encontrado" });
     }
 
