@@ -12,5 +12,6 @@ router.get("/livros", listarLivros);
 router.post("/livros", criarLivro);
 router.put("/livros/:id", atualizarLivro);
 router.delete("/livros/:id", deletarLivro);
+router.get("/livros/:id", listarLivros);
 
 export default router;
