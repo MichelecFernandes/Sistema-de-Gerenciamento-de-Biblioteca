@@ -58,3 +58,17 @@ app.put("/livros/:id", async (req, res) => {
 });
 
 
+app.delete("/livros/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const resultado = await pool.query("DELETE FROM livro WHERE id = $1 RETURNING *", [id]);
+    if (resultado.rows.length === 0) {
+      return res.status(404).json({ mensagem: "Livro não encontrado" });
+    }
+    res.json({ mensagem: "Livro deletado com sucesso" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensagem: "Erro ao deletar livro" });
+  }
+});
+
