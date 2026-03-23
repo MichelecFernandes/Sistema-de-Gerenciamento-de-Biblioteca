@@ -39,4 +39,22 @@ app.post("/livros", async (req, res) => {
   }
 });
 
+app.put("/livros/:id", async (req, res) => {
+  const { id } = req.params;
+  const { titulo, autor, ano_publicacao } = req.body;
+  try {
+    const resultado = await pool.query(
+      "UPDATE livro SET titulo = $1, autor = $2, ano_publicacao = $3 WHERE id = $4 RETURNING *",
+      [titulo, autor, ano_publicacao, id]
+    );
+    if (resultado.rows.length === 0) {
+      return res.status(404).json({ mensagem: "Livro não encontrado" });
+    }
+    res.json(resultado.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensagem: "Erro ao atualizar livro" });
+  }
+});
+
 
