@@ -7,16 +7,16 @@ export class LivroService {
     return await this.livroRepository.listarLivros();
   }
 
-  async criarLivro(titulo: string, autor: string, ano_publicacao: number) {
-    if (!titulo || !autor || !ano_publicacao) {
+  async criarLivro(titulo: string, autor: string, isbn: string, ano_publicacao: number, editora_id: number) {
+    if (!titulo || !autor || !isbn || !ano_publicacao || !editora_id) {
       throw new Error("Todos os campos são obrigatórios");
     }
 
-    return await this.livroRepository.criarLivro(titulo, autor, ano_publicacao);
+    return await this.livroRepository.criarLivro(titulo, autor, isbn, ano_publicacao, editora_id);
   }
 
-  async atualizarLivro(id: string, titulo: string, autor: string, ano_publicacao: number) {
-    if (!titulo || !autor || !ano_publicacao) {
+  async atualizarLivro(id: string, titulo: string, autor: string, isbn: string, ano_publicacao: number, editora_id: number) {
+    if (!titulo || !autor || !isbn || !ano_publicacao || !editora_id) {
       throw new Error("Todos os campos são obrigatórios");
     }
 
@@ -26,7 +26,7 @@ export class LivroService {
       return null;
     }
 
-    return await this.livroRepository.atualizarLivro(id, titulo, autor, ano_publicacao);
+    return await this.livroRepository.atualizarLivro(id, titulo, autor, isbn, ano_publicacao, editora_id);
   }
 
   async deletarLivro(id: string) {
@@ -38,4 +38,10 @@ export class LivroService {
 
     return await this.livroRepository.deletarLivro(id);
   }
+
+    async buscarLivroPorId(id: string) {      
+        return await this.livroRepository.buscarLivroPorId(id);
+    }
 }
+
+

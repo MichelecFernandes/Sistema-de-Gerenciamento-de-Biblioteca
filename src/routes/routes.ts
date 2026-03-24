@@ -3,7 +3,8 @@ import {
   listarLivros,
   criarLivro,
   atualizarLivro,
-  deletarLivro
+  deletarLivro, 
+  buscarLivroPorId
 } from "../controllers/controller";
 
 const router = Router();
@@ -12,6 +13,6 @@ router.get("/livros", listarLivros);
 router.post("/livros", criarLivro);
 router.put("/livros/:id", atualizarLivro);
 router.delete("/livros/:id", deletarLivro);
-router.get("/livros/:id", listarLivros);
+router.get("/livros/:id", buscarLivroPorId);
 
 export default router;
